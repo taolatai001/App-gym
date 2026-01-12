@@ -1,0 +1,249 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gym Manager Backend ✅ (Test UI)</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:0;background:#f6f7fb;color:#111827}
+    .wrap{max-width:980px;margin:26px auto;padding:0 14px}
+    h1{font-size:20px;margin:0 0 6px}
+    .muted{color:#6b7280;font-size:12px;line-height:1.4}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    @media (max-width:860px){.grid{grid-template-columns:1fr}}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(17,24,39,.08);box-sizing:border-box}
+    .card h2{margin:0 0 8px;font-size:16px}
+    label{font-size:12px;color:#6b7280;font-weight:700;display:block;margin-top:10px}
+    input,textarea,select{width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;background:#fff;box-sizing:border-box}
+    textarea{min-height:88px;resize:vertical}
+    .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer}
+    .btn.primary{background:#111827;color:#fff;border-color:#111827}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    pre{white-space:pre-wrap;background:#0b1020;color:#e5e7eb;padding:12px;border-radius:12px;font-size:12px;overflow:auto;margin:12px 0 0}
+    a{color:#2563eb;text-decoration:none}
+    .ok{color:#16a34a;font-weight:900}
+    .bad{color:#dc2626;font-weight:900}
+    img.qr{max-width:260px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:8px}
+    code{background:#f3f4f6;border:1px solid #e5e7eb;padding:0 6px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Gym Manager Backend ✅ (Test UI)</h1>
+    <div class="muted">
+      Trang này để test nhanh API: check payment, tạo payUrl, <b>hiện QR ngay tại đây</b>, test chatbot.
+      <br><b>Lưu ý:</b> MoMo app không hỗ trợ giả lập → QR này để bạn quét bằng <b>điện thoại thật</b>.
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1) Health</h2>
+        <div class="row">
+          <button class="btn primary" id="btnHealth">GET /health</button>
+        </div>
+        <pre id="outHealth"></pre>
+      </div>
+
+      <div class="card">
+        <h2>2) Check Payment (Firebase RTDB)</h2>
+        <div class="muted">PaymentId = key trong <code>payments/{paymentId}</code> (tạo từ app Flutter).</div>
+        <label>PaymentId</label>
+        <input id="payId" placeholder="-Nabc..." />
+        <div class="row">
+          <button class="btn primary" id="btnGetPay">GET /api/payment/:paymentId</button>
+          <button class="btn" id="btnOpenPayPage">Mở /momo/pay/:paymentId</button>
+        </div>
+        <pre id="outPay"></pre>
+      </div>
+
+      <div class="card">
+        <h2>3) Tạo giao dịch MoMo (lấy payUrl + QR + deeplink)</h2>
+        <div class="muted">
+          API gọi MoMo TEST và trả về <b>payUrl</b> + <b>qrDataUrl</b> (ảnh QR do backend generate).<br>
+          Nếu chọn <b>wallet</b> sẽ có <b>deeplink</b> để mở <b>MoMo Test App</b>.
+          Cần <b>PUBLIC_BASE_URL</b> là https ngrok để MoMo gọi <code>/momo/ipn</code>.
+        </div>
+
+        <label>paymentId</label>
+        <input id="createPayId" placeholder="-Nabc..." />
+
+        <label>method</label>
+        <select id="method">
+          <option value="bank">bank (ATM) - dễ demo QR</option>
+          <option value="wallet">wallet (Ví) - có deeplink mở MoMo Test App</option>
+        </select>
+
+        <label>amount (optional)</label>
+        <input id="amount" placeholder="10000" />
+
+        <label>orderInfo (optional)</label>
+        <input id="orderInfo" placeholder="Gym package payment" />
+
+        <div class="row">
+          <button class="btn primary" id="btnCreate">POST /momo/create</button>
+          <button class="btn" id="btnCopyPayUrl" disabled>Copy payUrl</button>
+          <button class="btn" id="btnOpenPayUrl" disabled>Mở payUrl</button>
+          <button class="btn" id="btnOpenDeeplink" disabled>Mở MoMo Test App</button>
+        </div>
+
+        <div class="muted" id="payUrlBox" style="margin-top:10px"></div>
+        <div class="muted" id="deeplinkBox" style="margin-top:6px"></div>
+
+        <!-- ✅ QR HIỆN NGAY Ở ĐÂY -->
+        <div id="qrWrap" style="margin-top:10px;display:none">
+          <div class="muted" style="margin-bottom:8px">
+            Quét QR bằng <b>điện thoại thật</b> để mở link thanh toán MoMo.
+          </div>
+          <img id="qrImg" class="qr" alt="QR MoMo" />
+        </div>
+
+        <pre id="outCreate"></pre>
+      </div>
+
+      <div class="card">
+        <h2>4) Chatbot</h2>
+        <label>Message</label>
+        <textarea id="chatMsg" placeholder="Hello!"></textarea>
+        <div class="row">
+          <button class="btn primary" id="btnChat">POST /chat</button>
+        </div>
+        <pre id="outChat"></pre>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const pretty = (x) => typeof x === "string" ? x : JSON.stringify(x, null, 2);
+
+  let lastPayUrl = null;
+  let lastDeeplink = null;
+
+  async function api(path, opts){
+    const r = await fetch(path, Object.assign({headers: {"Content-Type":"application/json"}}, opts||{}));
+    const text = await r.text();
+    let json;
+    try { json = JSON.parse(text); } catch { json = text; }
+    return { ok: r.ok, status: r.status, data: json };
+  }
+
+  function setPayUrl(payUrl){
+    lastPayUrl = payUrl || null;
+    $("btnCopyPayUrl").disabled = !lastPayUrl;
+    $("btnOpenPayUrl").disabled = !lastPayUrl;
+
+    if (lastPayUrl){
+      $("payUrlBox").innerHTML = '<span class="ok">payUrl:</span> <a href="'+lastPayUrl+'" target="_blank">'+lastPayUrl+'</a>';
+    } else {
+      $("payUrlBox").textContent = "";
+    }
+  }
+
+  function setDeeplink(deeplink){
+    lastDeeplink = deeplink || null;
+    $("btnOpenDeeplink").disabled = !lastDeeplink;
+
+    if (lastDeeplink){
+      $("deeplinkBox").innerHTML = '<span class="ok">deeplink:</span> <a href="'+lastDeeplink+'" target="_blank">'+lastDeeplink+'</a>';
+    } else {
+      $("deeplinkBox").textContent = "";
+    }
+  }
+
+  // qrDataUrl MUST be: data:image/png;base64,...
+  function setQr(qrDataUrl){
+    if (qrDataUrl && String(qrDataUrl).startsWith("data:image/")){
+      $("qrImg").src = qrDataUrl;
+      $("qrWrap").style.display = "block";
+    } else {
+      $("qrImg").src = "";
+      $("qrWrap").style.display = "none";
+    }
+  }
+
+  $("btnHealth").onclick = async () => {
+    const r = await api("/health", { method: "GET", headers: {} });
+    $("outHealth").textContent = pretty(r);
+  };
+
+  $("btnGetPay").onclick = async () => {
+    const id = $("payId").value.trim();
+    if (!id) return $("outPay").textContent = "Nhập paymentId trước.";
+    const r = await api("/api/payment/" + encodeURIComponent(id), { method: "GET", headers: {} });
+    $("outPay").textContent = pretty(r);
+  };
+
+  $("btnOpenPayPage").onclick = () => {
+    const id = $("payId").value.trim();
+    if (!id) return alert("Nhập paymentId trước.");
+    window.open("/momo/pay/" + encodeURIComponent(id), "_blank");
+  };
+
+  $("btnCopyPayUrl").onclick = async () => {
+    if (!lastPayUrl) return;
+    try {
+      await navigator.clipboard.writeText(lastPayUrl);
+      alert("Đã copy payUrl!");
+    } catch {
+      prompt("Copy payUrl:", lastPayUrl);
+    }
+  };
+
+  $("btnOpenPayUrl").onclick = () => {
+    if (!lastPayUrl) return;
+    window.open(lastPayUrl, "_blank");
+  };
+
+  $("btnOpenDeeplink").onclick = () => {
+    if (!lastDeeplink) return;
+    window.open(lastDeeplink, "_blank");
+  };
+
+  $("btnCreate").onclick = async () => {
+    setPayUrl(null);
+    setDeeplink(null);
+    setQr(null);
+    $("outCreate").textContent = "";
+
+    const paymentId = $("createPayId").value.trim();
+    const amountStr = $("amount").value.trim();
+    const orderInfo = $("orderInfo").value.trim();
+    const method = $("method").value;
+
+    if (!paymentId) return $("outCreate").textContent = "Nhập paymentId trước.";
+
+    const body = { paymentId, method };
+
+    if (amountStr){
+      const n = Number(amountStr);
+      if (Number.isFinite(n) && n > 0) body.amount = n;
+    }
+    if (orderInfo) body.orderInfo = orderInfo;
+
+    const r = await api("/momo/create", { method:"POST", body: JSON.stringify(body) });
+    $("outCreate").textContent = pretty(r);
+
+    const payUrl = r?.data?.payUrl;
+    const deeplink = r?.data?.deeplink || r?.data?.deeplinkWebInApp || r?.data?.deeplinkMiniApp;
+    const qrDataUrl = r?.data?.qrDataUrl; // ✅ QUAN TRỌNG: dùng qrDataUrl
+
+    if (payUrl) setPayUrl(payUrl);
+    if (deeplink) setDeeplink(deeplink);
+    if (qrDataUrl) setQr(qrDataUrl);
+
+    if (!payUrl && r?.data?.momo) {
+      const msg = r.data.momo.message || r.data.momo.localMessage || "MoMo error";
+      $("payUrlBox").innerHTML = '<span class="bad">MoMo:</span> ' + msg;
+    }
+  };
+
+  $("btnChat").onclick = async () => {
+    const msg = $("chatMsg").value.trim();
+    if (!msg) return $("outChat").textContent = "Nhập message trước.";
+    const r = await api("/chat", { method:"POST", body: JSON.stringify({ messages: [{ role:"user", content: msg }] }) });
+    $("outChat").textContent = pretty(r);
+  };
+</script>
+</body>
+</html>

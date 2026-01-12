@@ -1,0 +1,44 @@
+name: gym_manager_app
+description: Gym Manager Flutter App
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Routing & state
+  go_router: ^14.2.0
+  flutter_riverpod: ^2.5.1
+
+  # UI
+  google_fonts: ^6.2.1
+  
+  # QR
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^6.0.2
+  http: ^1.2.2
+  url_launcher: ^6.3.0
+
+  # FIREBASE
+  firebase_core: ^3.4.0
+  firebase_auth: ^5.2.0
+  firebase_database: ^11.1.4
+  app_links: ^6.3.2
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # ✅ Dart 3.3 chạy ổn (min Dart 3.1)
+  flutter_lints: ^4.0.0  # (flutter_lints 6.0.0 cần Dart >= 3.8) :contentReference[oaicite:1]{index=1}
+
+flutter:
+  uses-material-design: true
